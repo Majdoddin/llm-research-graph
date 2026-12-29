@@ -1,0 +1,35 @@
+# Links between the items of tracker.md. The status of an item is in tracker.md, never here.
+# EXAMPLE CONTENT: everything below belongs to the made-up items of tracker.md. Replace it together with them.
+#
+# lines:    the lines of work, short name: "title". The picture draws one lane per line.
+# concepts: statements that several items use. `rests_on`: the items the statement comes from. `updated`: the date
+#           it was last checked against its source.
+# items:    for each item its lines (the first one is its lane) and, as they apply:
+#           from        raised from these items
+#           feeds       its result is an input to these items
+#           blocked_by  cannot start or finish before these items
+#           supersedes  its result replaces that of these items
+#           related     named together, no direction
+#           concepts    the concepts it uses
+#           stake       what is gained if it works, in a few words
+
+lines:
+  server:  "Server side: what the checkout request waits for"
+  browser: "Browser side: what the page loads before it can be used"
+
+concepts:
+  checkout_time:
+    line: server
+    statement: "Checkout takes 6.2 seconds: 4.8 on the server, 1.4 in the browser."
+    source: "tracker.md, R1, status update of 2026-02-03"
+    status: measured once, on a weekday morning
+    rests_on: [R1]
+    updated: 2026-02-03
+
+items:
+  R1: {lines: [server, browser], stake: "tells which side to work on"}
+  R2: {lines: [server], from: [R1], concepts: [checkout_time], stake: "up to 3.8 of the 6.2 seconds"}
+  R3: {lines: [browser], from: [R1], concepts: [checkout_time], stake: "0.9 of the 6.2 seconds"}
+  R4: {lines: [server], feeds: [R2]}
+  R5: {lines: [server], from: [R2, R4], feeds: [R2]}
+  R6: {lines: [server], from: [R5], blocked_by: [R5], stake: "removes the wait if R5 says yes"}

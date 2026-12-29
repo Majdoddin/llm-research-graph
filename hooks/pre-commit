@@ -1,0 +1,9 @@
+#!/bin/sh
+# Research tracker: when the item file or the links file is committed, refresh the index and print its checklist.
+CLONE="@CLONE@"   # the llm-research-graph clone, absolute or relative to the project root
+DATA="@DATA@"     # the data folder, relative to the project root
+if ! git diff --cached --quiet -- "$DATA/tracker.md" "$DATA/links.yaml"; then
+  python3 "$CLONE/scripts/plan_index.py" "$DATA" --checklist-only >&2 || { echo "pre-commit: plan_index.py failed" >&2; exit 1; }
+  git add "$DATA/plan-index.json" "$DATA/plan-index-report.md"
+fi
+exit 0
